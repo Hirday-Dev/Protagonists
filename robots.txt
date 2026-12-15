@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://officialsomanshportfolio.vercel.app/sitemap.xml
