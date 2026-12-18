@@ -1,1 +1,4 @@
-/*  /index.html  200
+/projects/*              /projects/:splat              200
+/showcase-assets/*        /showcase-assets/:splat        200
+/projects-showcase.js     /projects-showcase.js          200
+/*                        /index.html                    200
