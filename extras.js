@@ -134,7 +134,9 @@
     ".vp2-qrbox{background:#fff;border-radius:14px;padding:14px;text-align:center;width:190px}" +
     ".vp2-qrbox p{color:#171022;font-size:12px;margin:8px 0 0;word-break:break-all}" +
     "@media(max-width:900px){.vp2-cards{grid-template-columns:1fr}.vp2-videos{grid-template-columns:repeat(2,1fr)}.vp2-inv-grid{grid-template-columns:1fr}.vp2-paper{position:static}}" +
-    "@media(max-width:520px){.vp2-videos{grid-template-columns:1fr 1fr}.vp2-inv-items-head,.vp2-inv-row{grid-template-columns:1fr 54px 82px 70px 28px}}" +
+    "@media(max-width:520px){.vp2-videos{grid-template-columns:1fr 1fr}.vp2-inv-items-head{display:none}.vp2-inv-row{grid-template-columns:1fr 58px 72px 28px;gap:6px}.vp2-inv-row .inv-amt{grid-column:1/-1;text-align:left;font-size:12px;color:#c2a4ff}}" +
+    "html.is-mobile-device .vp2-section,html.is-mobile-device .vp2-section .vp2-h2,html.is-mobile-device .vp2-section .vp2-sub,html.is-mobile-device .vp2-card,html.is-mobile-device .vp2-video,html.is-mobile-device .vp2-inv-grid{opacity:1!important;transform:none!important;filter:none!important;transition:border-color .25s,box-shadow .25s!important}" +
+    "html.is-mobile-device .vp2-section{padding:52px 0!important}" +
     "@media print{body>*{display:none!important}#vp2InvPreview{display:block!important;position:static!important;box-shadow:none!important}}" +
     "@media (prefers-reduced-motion:reduce){.vp2-section,.vp2-card,.vp2-video,.vp2-inv-grid,.vp2-cta{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}";
   document.head.appendChild(style);
@@ -237,6 +239,7 @@
       a.setAttribute("href", "#pricing");
       if (a.hasAttribute("data-href")) a.setAttribute("data-href", "#pricing");
       a.setAttribute("data-vp2", "pricing-link");
+      a.addEventListener("click", function (ev) { var t = document.getElementById("pricing"); if (t) { ev.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } });
     }
     ul.appendChild(li);
   }
@@ -585,7 +588,8 @@
     buildContactCard();
   }
   ensureAll();
-  setInterval(ensureAll, 900);
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  setInterval(ensureAll, 1200);
   var deb2;
   new MutationObserver(function () { clearTimeout(deb2); deb2 = setTimeout(ensureAll, 300); }).observe(document.body, { childList: true, subtree: true });
   window.__vp2RefreshCurrency = refreshCurrency;
