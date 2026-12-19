@@ -1,7 +1,7 @@
 /* Contact form -> Gmail via FormSubmit AJAX. No database, nothing stored on this site.
-   First ever submission sends an activation email to somansh12@gmail.com (click "Activate Form" in it). */
+   First ever submission sends an activation email to hirdayfl@gmail.com (click "Activate Form" in it). */
 (function () {
-  var ENDPOINT = "https://formsubmit.co/ajax/somansh12@gmail.com";
+  var ENDPOINT = "https://formsubmit.co/ajax/hirdayfl@gmail.com";
   var NAME_KEY = "visitorName";
   var done = false;
 
@@ -38,7 +38,7 @@
     wrap.innerHTML =
       '<h4 class="vp-cf-title">Send me a message</h4>' +
       '<p class="vp-cf-sub">Fill this in and it lands straight in my Gmail inbox. I usually reply by email.</p>' +
-      '<form id="vpContactForm" action="https://formsubmit.co/somansh12@gmail.com" method="POST">' +
+      '<form id="vpContactForm" action="https://formsubmit.co/hirdayfl@gmail.com" method="POST">' +
       '<input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">' +
       '<input type="hidden" name="_subject" id="vpCfSubject" value="New website message">' +
       '<input type="hidden" name="_template" value="table">' +
@@ -48,7 +48,7 @@
       '<input type="text" name="name" placeholder="Your name" required maxlength="60">' +
       '<input type="email" name="email" placeholder="Your email" required maxlength="100">' +
       '</div>' +
-      '<textarea name="message" placeholder="Hi Somansh, I need a Discord bot / website for..." required maxlength="2000"></textarea>' +
+      '<textarea name="message" placeholder="Hi Hirday, I need a Discord bot / website for..." required maxlength="2000"></textarea>' +
       '<button class="vp-cf-btn" type="submit">Send message</button>' +
       '<p class="vp-cf-status" role="status"></p>' +
       '</form>';

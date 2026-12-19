@@ -2,8 +2,8 @@
    Contact card (vCard + QR), and per-route SEO titles.
    Everything runs locally in the visitor's browser — no database. */
 (function () {
-  var SITE = "https://officialsomanshportfolio.vercel.app/";
-  var CHANNEL = "https://www.youtube.com/@SomanshEdits2013";
+  var SITE = (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null" ? window.location.origin + "/" : "https://officialhirdayportfolio.vercel.app/");
+  var CHANNEL = "https://www.youtube.com/@HirdayEdits2013";
 
   /* ---------------- shared currency ---------------- */
   var CURR = {
@@ -196,7 +196,7 @@
         try { localStorage.setItem("vpPlan", a.getAttribute("data-plan")); } catch (e) {}
         var msg = document.querySelector('textarea[name="message"]');
         if (msg) {
-          msg.value = "Hi Somansh, I'm interested in the " + a.getAttribute("data-plan") + " plan (starting " + fmtINR(parseInt(a.getAttribute("data-plan-inr"), 10)) + "). My requirement is: ";
+          msg.value = "Hi Hirday, I'm interested in the " + a.getAttribute("data-plan") + " plan (starting " + fmtINR(parseInt(a.getAttribute("data-plan-inr"), 10)) + "). My requirement is: ";
           msg.dispatchEvent(new Event("input", { bubbles: true }));
         }
         var target = document.querySelector(".vp-contact-form") || document.getElementById("contact");
@@ -259,10 +259,10 @@
     var sec = el(
       "<section id='videos' class='section-container vp2-section' data-vp2='videos'>" +
       "<h2 class='vp2-h2'>Watch my <span>videos</span></h2>" +
-      "<p class='vp2-sub'>Shorts from my channel <strong style='color:#eae5ec'>@SomanshEdits2013</strong> — tap any thumbnail to play it right here.</p>" +
+      "<p class='vp2-sub'>Shorts from my channel <strong style='color:#eae5ec'>@HirdayEdits2013</strong> — tap any thumbnail to play it right here.</p>" +
       "<div class='vp2-videos'>" + cards + "</div>" +
-      "<div class='vp2-subrow'><span style='width:44px;height:44px;border-radius:50%;background:#c2a4ff;color:#0b080c;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:19px'>S</span>" +
-      "<span><strong>Somansh Edits</strong><br><span style='color:#8f8a96;font-size:13px'>@SomanshEdits2013</span></span>" +
+      "<div class='vp2-subrow'><span style='width:44px;height:44px;border-radius:50%;background:#c2a4ff;color:#0b080c;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:19px'>H</span>" +
+      "<span><strong>Hirday Edits</strong><br><span style='color:#8f8a96;font-size:13px'>@HirdayEdits2013</span></span>" +
       "<a class='vp2-subbtn' href='" + CHANNEL + "?sub_confirmation=1' target='_blank' rel='noopener noreferrer'>Subscribe</a></div>" +
       "</section>"
     );
@@ -464,14 +464,14 @@
 
   /* ---------------- contact card (vCard + QR) ---------------- */
   function downloadVCard() {
-    var v = ["BEGIN:VCARD", "VERSION:3.0", "FN:Somansh", "TITLE:Coder - Discord Bots, SaaS & Business Websites",
-      "EMAIL;TYPE=INTERNET:somansh12@gmail.com", "URL:" + SITE, "URL:" + CHANNEL,
+    var v = ["BEGIN:VCARD", "VERSION:3.0", "FN:Hirday", "TITLE:Coder - Discord Bots, SaaS & Business Websites",
+      "EMAIL;TYPE=INTERNET:hirdayfl@gmail.com", "URL:" + SITE, "URL:" + CHANNEL,
       "NOTE:I build Discord bots, SaaS websites and business websites for businesses and mini businesses.",
       "END:VCARD"].join("\r\n");
     var blob = new Blob([v], { type: "text/vcard" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "somansh.vcf";
+    a.download = "hirday.vcf";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
   }
@@ -510,7 +510,7 @@
             new window.QRCode(target, { text: SITE, width: 160, height: 160, colorDark: "#0b080c", colorLight: "#ffffff" });
           } else {
             var img = document.createElement("img");
-            img.width = 160; img.height = 160; img.alt = "QR code for Somansh website";
+            img.width = 160; img.height = 160; img.alt = "QR code for Hirday website";
             img.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(SITE);
             target.appendChild(img);
           }
@@ -532,9 +532,9 @@
 
   /* ---------------- per-route SEO titles ---------------- */
   var ROUTES = {
-    "/": { t: "Somansh - Coder | Discord Bots, SaaS & Business Websites", d: "Somansh builds Discord bots, SaaS websites and business websites for businesses and mini businesses. Starting at ₹200. Email somansh12@gmail.com." },
-    "/myworks": { t: "My Work - Discord Bots, SaaS & Business Websites | Somansh", d: "See Somansh's work: custom Discord bots, SaaS websites and business websites for businesses and mini businesses." },
-    "/play": { t: "Play Chess & Chat with Somansh's Assistant | Somansh", d: "Play chess against the engine on this page and chat with Somansh's website assistant about Discord bots and websites." }
+    "/": { t: "Hirday - Coder | Discord Bots, SaaS & Business Websites", d: "Hirday builds Discord bots, SaaS websites and business websites for businesses and mini businesses. Starting at ₹200. Email hirdayfl@gmail.com." },
+    "/myworks": { t: "My Work - Discord Bots, SaaS & Business Websites | Hirday", d: "See Hirday's work: custom Discord bots, SaaS websites and business websites for businesses and mini businesses." },
+    "/play": { t: "Play Chess & Chat with Hirday's Assistant | Hirday", d: "Play chess against the engine on this page and chat with Hirday's website assistant about Discord bots and websites." }
   };
   var lastPath = "";
   function routeMeta() {

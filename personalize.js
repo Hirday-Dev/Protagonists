@@ -123,7 +123,7 @@
 
     /* About section */
     var about = document.querySelector(".about-me");
-    ensureNote("about", about, name + ", thanks for stopping by. If you need a bot or a website, Somansh replies at somansh12@gmail.com.");
+    ensureNote("about", about, name + ", thanks for stopping by. If you need a bot or a website, Hirday replies at hirdayfl@gmail.com.");
 
     /* Work section (home) */
     var workH2 = document.querySelector(".work-section h2");
@@ -136,13 +136,13 @@
     /* Contact section */
     var contactBox = document.querySelector(".contact-container");
     var contactFlex = contactBox && contactBox.querySelector(".contact-flex");
-    ensureNote("contact", contactBox, name + ", let's build something — email Somansh at somansh12@gmail.com.", "", contactFlex || null);
+    ensureNote("contact", contactBox, name + ", let's build something — email Hirday at hirdayfl@gmail.com.", "", contactFlex || null);
 
     /* Play page chat greeting */
     chatEls.forEach(function (el) {
       if (el.children.length === 0 && el.textContent.indexOf("website assistant") > -1) {
         if (!el.dataset.vpOrig) el.dataset.vpOrig = el.textContent;
-        el.textContent = "Hi " + name + "! I'm Somansh's website assistant. Ask me about Discord bots, SaaS websites or business websites, or email Somansh directly at somansh12@gmail.com.";
+        el.textContent = "Hi " + name + "! I'm Hirday's website assistant. Ask me about Discord bots, SaaS websites or business websites, or email Hirday directly at hirdayfl@gmail.com.";
       }
     });
   }
@@ -184,7 +184,7 @@
     }, 16000);
   })();
 
-  window.SomanshPersonalize = {
+  window.HirdayPersonalize = {
     apply: apply,
     getName: getName,
     setName: function (v) { var c = setName(v); refreshPill(); apply(); return c; },
