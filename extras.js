@@ -1,9 +1,10 @@
 /* Extra sections: Pricing (currency switcher), YouTube facade, Invoice generator,
-   Contact card (vCard + QR), and per-route SEO titles.
+   Contact card (vCard + QR), Spiral scroll reveals, Discord links, and per-route SEO titles.
    Everything runs locally in the visitor's browser — no database. */
 (function () {
   var SITE = (typeof window !== "undefined" && window.location && window.location.origin && window.location.origin !== "null" ? window.location.origin + "/" : "https://officialhirdayportfolio.vercel.app/");
-  var CHANNEL = "https://www.youtube.com/@HirdayEdits2013";
+  var CHANNEL = "https://www.youtube.com/@HRDX_EDITX";
+  var DISCORD = "https://discord.gg/UzhDuAbs74";
 
   /* ---------------- shared currency ---------------- */
   var CURR = {
@@ -21,8 +22,24 @@
   function fmtINR(inr) {
     var code = getCur(), c = CURR[code];
     try {
-      return new Intl.NumberFormat(c.loc, { style: "currency", currency: c.code, maximumFractionDigits: 0 }).format(inr / c.rate);
+      return new Intl.NumberFormat(c.loc, { style: "currency", currency: c.code, maximumFractionDigits: code === "INR" ? 0 : 2 }).format(inr / c.rate);
     } catch (e) { return code + " " + Math.round(inr / c.rate); }
+  }
+  function fmtPlanPrice(p, curOverride) {
+    var code = curOverride || getCur();
+    if (code === "INR") return p.inrLabel;
+    if (code === "USD") return p.usdLabel;
+    var c = CURR[code] || CURR.INR;
+    try {
+      var nf = new Intl.NumberFormat(c.loc, { style: "currency", currency: c.code, maximumFractionDigits: 2 });
+      return nf.format(p.inrMin / c.rate) + " – " + nf.format(p.inrMax / c.rate);
+    } catch (e) {
+      return code + " " + (p.inrMin / c.rate).toFixed(2) + " – " + (p.inrMax / c.rate).toFixed(2);
+    }
+  }
+  function fmtPlanAlt(p) {
+    var code = getCur();
+    return code === "USD" ? p.inrLabel : p.usdLabel;
   }
   function fmtRaw(amount) {
     var code = getCur(), c = CURR[code];
@@ -35,47 +52,75 @@
   var style = document.createElement("style");
   style.id = "vp2Style";
   style.textContent =
-    "@keyframes exIn{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}" +
-    ".vp2-section{padding:90px 0;margin:0 auto;opacity:0;transition:opacity .9s cubic-bezier(.22,1,.36,1)}" +
-    ".vp2-section.vp2-in{opacity:1}" +
-    ".vp2-section .vp2-h2,.vp2-section .vp2-sub{opacity:0;transform:translateY(24px);filter:blur(5px);transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1),filter .85s cubic-bezier(.22,1,.36,1)}" +
-    ".vp2-section .vp2-sub{transition-delay:.08s}" +
-    ".vp2-section.vp2-in .vp2-h2,.vp2-section.vp2-in .vp2-sub{opacity:1;transform:none;filter:none}" +
+    "@keyframes exIn{from{opacity:0;transform:translate3d(-20px,36px,0) rotate(-4deg) scale(.94)}to{opacity:1;transform:none}}" +
+    ".vp2-section{padding:90px 0;margin:0 auto;opacity:0;transform:translate3d(-18px,32px,0) rotate(-2deg) scale(.97);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}" +
+    ".vp2-section.vp2-in{opacity:1;transform:none}" +
+    ".vp2-section .vp2-h2,.vp2-section .vp2-sub{opacity:0;transform:translate3d(0,22px,0);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}" +
+    ".vp2-section .vp2-sub{transition-delay:.07s}" +
+    ".vp2-section.vp2-in .vp2-h2,.vp2-section.vp2-in .vp2-sub{opacity:1;transform:none}" +
     ".vp2-status{display:inline-flex;align-items:center;gap:8px;background:rgba(23,16,34,.78);backdrop-filter:blur(10px);border:1px solid #ffffff2a;color:#eae5ec;border-radius:999px;padding:7px 15px;font:600 13px Geist,system-ui,sans-serif;margin-bottom:16px}" +
     ".vp2-dot{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84;animation:vp2Pulse 1.8s ease-in-out infinite}" +
     "@keyframes vp2Pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}" +
     "#vp2Progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#a87cff,#c2a4ff,#fb8dff);z-index:2147483001;border-radius:0 3px 3px 0}" +
-    ".vp2-card,.vp2-video,.vp2-inv-grid{opacity:0;transform:translateY(26px);filter:blur(5px);transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1),filter .85s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s}" +
-    ".vp2-in .vp2-card,.vp2-in .vp2-video,.vp2-in .vp2-inv-grid{opacity:1;transform:none;filter:none}" +
-    ".vp2-cards .vp2-card:nth-child(2){transition-delay:.12s}.vp2-cards .vp2-card:nth-child(3){transition-delay:.24s}" +
-    ".vp2-videos .vp2-video:nth-child(2){transition-delay:.1s}.vp2-videos .vp2-video:nth-child(3){transition-delay:.2s}.vp2-videos .vp2-video:nth-child(4){transition-delay:.3s}" +
-    ".vp2-card:hover{transform:translateY(-5px)!important}" +
-    ".vp2-h2{font-size:clamp(38px,5vw,64px);line-height:1.05;font-weight:500;margin:0 0 14px}" +
+    ".vp2-card,.vp2-video,.vp2-inv-grid{opacity:0;transform:translate3d(-22px,38px,0) rotate(-5deg) scale(.93);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s}" +
+    ".vp2-cards .vp2-card:nth-child(2n),.vp2-videos .vp2-video:nth-child(2n){transform:translate3d(22px,38px,0) rotate(5deg) scale(.93)}" +
+    ".vp2-in .vp2-card,.vp2-in .vp2-video,.vp2-in .vp2-inv-grid{opacity:1;transform:none}" +
+    ".vp2-cards .vp2-card:nth-child(2){transition-delay:.1s}.vp2-cards .vp2-card:nth-child(3){transition-delay:.2s}" +
+    ".vp2-videos .vp2-video:nth-child(2){transition-delay:.08s}.vp2-videos .vp2-video:nth-child(3){transition-delay:.16s}.vp2-videos .vp2-video:nth-child(4){transition-delay:.24s}" +
+    "@media(hover:hover){.vp2-card:hover{transform:translateY(-5px)!important;border-color:#c2a4ff}}" +
+    ".vp2-h2{font-size:clamp(34px,5vw,64px);line-height:1.05;font-weight:500;margin:0 0 14px;font-style:normal}" +
     ".vp2-h2>span{color:var(--accentColor,#c2a4ff)}" +
-    ".vp2-sub{color:#adacac;max-width:640px;line-height:1.7;margin:0 0 30px;font-size:15px}" +
+    ".vp2-sub{color:#adacac;max-width:660px;line-height:1.7;margin:0 0 30px;font-size:15px;font-style:normal}" +
     /* currency switcher */
     ".vp2-curr{display:inline-flex;gap:4px;background:#ffffff0d;border:1px solid #ffffff2a;border-radius:999px;padding:4px;margin-bottom:30px;flex-wrap:wrap}" +
-    ".vp2-curr button{background:transparent;border:none;color:#eae5ec;font:600 13px Geist,system-ui,sans-serif;padding:8px 16px;border-radius:999px;cursor:pointer;transition:all .25s}" +
+    ".vp2-curr button{background:transparent;border:none;color:#eae5ec;font:600 13px Geist,system-ui,sans-serif;padding:8px 16px;border-radius:999px;cursor:pointer;transition:all .25s;font-style:normal}" +
     ".vp2-curr button:hover{color:#c2a4ff}" +
     ".vp2-curr button.vp2-on{background:#c2a4ff;color:#0b080c}" +
-    /* pricing cards */
-    ".vp2-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}" +
-    ".vp2-card{border:1px solid #363636;background:linear-gradient(165deg,#c2a4ff10,#00000045 60%);border-radius:18px;padding:30px 28px;display:flex;flex-direction:column;position:relative;transition:transform .3s,border-color .3s}" +
-    ".vp2-card:hover{transform:translateY(-5px);border-color:#c2a4ff}" +
-    ".vp2-card.vp2-pop{border-color:#c2a4ff;box-shadow:0 18px 44px rgba(194,164,255,.16)}" +
-    ".vp2-badge{position:absolute;top:-13px;left:24px;background:#c2a4ff;color:#0b080c;font-size:12px;font-weight:700;padding:5px 13px;border-radius:999px;letter-spacing:.4px}" +
-    ".vp2-card h3{font-size:24px;margin:4px 0 4px}" +
-    ".vp2-plan-sub{color:#adacac;font-size:14px;margin:0 0 18px}" +
-    ".vp2-from{color:#c2a4ff;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0}" +
-    ".vp2-price{font-size:40px;font-weight:700;margin:2px 0 16px}" +
-    ".vp2-card ul{list-style:none;margin:0 0 24px;padding:0;flex:1}" +
-    ".vp2-card li{color:#ddd6e6;font-size:14px;line-height:1.55;padding:7px 0 7px 24px;position:relative;border-top:1px solid #ffffff10}" +
-    ".vp2-card li:before{content:'\\2713';position:absolute;left:2px;color:#c2a4ff;font-weight:700}" +
-    ".vp2-cta{display:block;text-align:center;background:#c2a4ff;color:#0b080c;border-radius:999px;padding:13px 20px;font-weight:700;font-size:15px;text-decoration:none;transition:all .25s}" +
+    /* pricing cards — clean, unsloped, decorative dividers */
+    ".vp2-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}" +
+    ".vp2-card,.vp2-card *{font-style:normal!important}" +
+    ".vp2-card{border:1px solid #363636;border-top:3px solid #6b4fa3;background:linear-gradient(170deg,#c2a4ff12,#0b080ce8 62%);border-radius:18px;padding:28px 24px 26px;display:flex;flex-direction:column;position:relative;transition:transform .3s,border-color .3s,box-shadow .3s}" +
+    ".vp2-card.vp2-pop{border-color:#c2a4ff;border-top-color:#c2a4ff;box-shadow:0 18px 44px rgba(194,164,255,.16)}" +
+    ".vp2-badge{position:absolute;top:-13px;right:20px;background:#c2a4ff;color:#0b080c;font-size:11px;font-weight:700;padding:5px 13px;border-radius:999px;letter-spacing:.6px;text-transform:uppercase}" +
+    ".vp2-tier-head{display:flex;align-items:center;gap:10px;margin:0 0 8px}" +
+    ".vp2-tier-tag{font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#c2a4ff;background:#c2a4ff18;border:1px solid #c2a4ff40;padding:3px 10px;border-radius:6px}" +
+    ".vp2-tier-rule{flex:1;height:1px;background:linear-gradient(90deg,#c2a4ff55,transparent)}" +
+    ".vp2-card h3{font-size:25px;font-weight:700;margin:2px 0 12px;color:#fff;letter-spacing:.2px}" +
+    ".vp2-pricebox{background:#ffffff07;border:1px solid #ffffff16;border-radius:12px;padding:13px 14px;margin:0 0 10px}" +
+    ".vp2-from{color:#adacac;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 4px}" +
+    ".vp2-price{font-size:26px;font-weight:700;color:#fff;margin:0;line-height:1.25}" +
+    ".vp2-or-row{display:flex;align-items:center;gap:8px;margin:7px 0 3px}" +
+    ".vp2-or-line{flex:1;height:1px;background:#ffffff1a}" +
+    ".vp2-or-txt{font-size:10px;font-weight:700;letter-spacing:1.8px;color:#8f8a96;text-transform:uppercase}" +
+    ".vp2-altprice{font-size:15px;font-weight:600;color:#c2a4ff;margin:0}" +
+    ".vp2-vary{font-size:12px;color:#9d97a6;margin:0 0 14px;line-height:1.45}" +
+    ".vp2-core{background:#c2a4ff0c;border-left:2px solid #c2a4ff;border-radius:0 8px 8px 0;padding:10px 12px;margin:0 0 16px;font-size:13px;line-height:1.55;color:#ddd6e6}" +
+    ".vp2-core strong{color:#fff;font-weight:600}" +
+    ".vp2-sec-label{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#c2a4ff;margin:0 0 8px;display:flex;align-items:center;gap:8px}" +
+    ".vp2-sec-label:after{content:'';flex:1;height:1px;background:#ffffff14}" +
+    ".vp2-card ul{list-style:none;margin:0 0 16px;padding:0;flex:1}" +
+    ".vp2-card li{color:#ddd6e6;font-size:13.5px;line-height:1.5;padding:6px 0 6px 20px;position:relative;border-top:1px solid #ffffff0d}" +
+    ".vp2-card li:first-child{border-top:none}" +
+    ".vp2-card li:before{content:'\\203A';position:absolute;left:3px;top:4px;color:#c2a4ff;font-weight:700;font-size:17px;line-height:1.3}" +
+    ".vp2-meta-grid{border-top:1px solid #ffffff16;padding-top:12px;margin-bottom:16px;display:flex;flex-direction:column;gap:7px;font-size:12.5px;line-height:1.5;color:#bdb7c7}" +
+    ".vp2-meta-grid div strong{color:#fff;font-weight:600}" +
+    ".vp2-extras{background:#ffffff06;border:1px dashed #c2a4ff4d;border-radius:10px;padding:11px 12px;margin-bottom:18px}" +
+    ".vp2-extras-head{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#c2a4ff;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}" +
+    ".vp2-extras-head span{font-size:11px;font-weight:500;color:#9d97a6;text-transform:none;letter-spacing:0}" +
+    ".vp2-extras p{margin:4px 0;font-size:12.5px;line-height:1.45;color:#ddd6e6}" +
+    ".vp2-cta{display:block;text-align:center;background:#c2a4ff;color:#0b080c;border-radius:999px;padding:13px 20px;font-weight:700;font-size:14.5px;text-decoration:none;transition:all .25s;margin-top:auto}" +
     ".vp2-cta:hover{background:#fff;color:#0b080c;transform:translateY(-2px)}" +
     ".vp2-card:not(.vp2-pop) .vp2-cta{background:transparent;color:#eae5ec;border:1px solid #c2a4ff}" +
     ".vp2-card:not(.vp2-pop) .vp2-cta:hover{background:#c2a4ff;color:#0b080c}" +
     ".vp2-note{color:#8f8a96;font-size:13px;margin:16px 0 0}" +
+    /* Discord invite banner under pricing */
+    ".vp2-discord-bar{margin-top:26px;padding:20px 24px;border-radius:16px;border:1px solid rgba(88,101,242,.45);background:linear-gradient(135deg,rgba(88,101,242,.16),rgba(194,164,255,.08));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}" +
+    ".vp2-discord-bar h4{margin:0 0 4px;font-size:18px;font-weight:600;color:#fff}" +
+    ".vp2-discord-bar p{margin:0;font-size:13.5px;color:#c8c2d2;line-height:1.5}" +
+    ".vp2-discord-btn{display:inline-flex;align-items:center;gap:8px;background:#5865F2;color:#fff!important;border-radius:999px;padding:12px 24px;font-weight:700;font-size:14px;text-decoration:none;transition:transform .25s,box-shadow .25s,background .25s;white-space:nowrap}" +
+    ".vp2-discord-btn:hover{background:#6d78ff;transform:translateY(-2px);box-shadow:0 10px 28px rgba(88,101,242,.4)}" +
+    ".vp2-cta-discord{background:rgba(88,101,242,.22)!important;color:#fff!important;border:1px solid rgba(114,137,218,.65)!important}" +
+    ".vp2-cta-discord:hover{background:#5865F2!important;border-color:#5865F2!important;box-shadow:0 8px 30px rgba(88,101,242,.45)!important}" +
     /* FAQ */
     ".vp2-faq{margin-top:44px;max-width:780px}" +
     ".vp2-faq h3{font-size:22px;margin:0 0 14px}" +
@@ -133,12 +178,11 @@
     ".vp2-contact-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;align-items:flex-start}" +
     ".vp2-qrbox{background:#fff;border-radius:14px;padding:14px;text-align:center;width:190px}" +
     ".vp2-qrbox p{color:#171022;font-size:12px;margin:8px 0 0;word-break:break-all}" +
-    "@media(max-width:900px){.vp2-cards{grid-template-columns:1fr}.vp2-videos{grid-template-columns:repeat(2,1fr)}.vp2-inv-grid{grid-template-columns:1fr}.vp2-paper{position:static}}" +
-    "@media(max-width:520px){.vp2-videos{grid-template-columns:1fr 1fr}.vp2-inv-items-head{display:none}.vp2-inv-row{grid-template-columns:1fr 58px 72px 28px;gap:6px}.vp2-inv-row .inv-amt{grid-column:1/-1;text-align:left;font-size:12px;color:#c2a4ff}}" +
-    "html.is-mobile-device .vp2-section,html.is-mobile-device .vp2-section .vp2-h2,html.is-mobile-device .vp2-section .vp2-sub,html.is-mobile-device .vp2-card,html.is-mobile-device .vp2-video,html.is-mobile-device .vp2-inv-grid{opacity:1!important;transform:none!important;filter:none!important;transition:border-color .25s,box-shadow .25s!important}" +
-    "html.is-mobile-device .vp2-section{padding:52px 0!important}" +
+    "@media(max-width:1080px){.vp2-cards{grid-template-columns:1fr}.vp2-videos{grid-template-columns:repeat(2,1fr)}.vp2-inv-grid{grid-template-columns:1fr}.vp2-paper{position:static}}" +
+    "@media(max-width:520px){.vp2-videos{grid-template-columns:1fr 1fr}.vp2-inv-items-head{display:none}.vp2-inv-row{grid-template-columns:1fr 58px 72px 28px;gap:6px}.vp2-inv-row .inv-amt{grid-column:1/-1;text-align:left;font-size:12px;color:#c2a4ff}.vp2-discord-bar{padding:18px 16px}}" +
+    "html.is-mobile-device .vp2-section{padding:54px 0!important}" +
     "@media print{body>*{display:none!important}#vp2InvPreview{display:block!important;position:static!important;box-shadow:none!important}}" +
-    "@media (prefers-reduced-motion:reduce){.vp2-section,.vp2-card,.vp2-video,.vp2-inv-grid,.vp2-cta{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}";
+    "@media (prefers-reduced-motion:reduce){.vp2-section,.vp2-card,.vp2-video,.vp2-inv-grid,.vp2-cta{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}";
   document.head.appendChild(style);
 
   /* ---------------- helpers ---------------- */
@@ -151,39 +195,190 @@
   }
   window.__vp2Refresh = refreshTriggers;
 
-  /* ---------------- pricing ---------------- */
+  /* ---------------- Spiral scroll reveal engine (Android/mobile) ---------------- */
+  var spiralObserver = null;
+  var spiralIndex = 0;
+
+  function revealSpiralEl(node) {
+    if (!node || node.classList.contains("vp-spiral-in")) return;
+    node.classList.add("vp-spiral-in");
+    if (spiralObserver) spiralObserver.unobserve(node);
+  }
+
+  function scanSpiralViewport() {
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    document.querySelectorAll(".vp-spiral-ready:not(.vp-spiral-in)").forEach(function (node) {
+      var rect = node.getBoundingClientRect();
+      if (rect.top < vh * 0.96 && rect.bottom > -40) revealSpiralEl(node);
+    });
+    document.querySelectorAll(".vp2-section:not(.vp2-in)").forEach(function (s) {
+      var r = s.getBoundingClientRect();
+      if (r.top < vh * 0.94) s.classList.add("vp2-in");
+    });
+  }
+
+  function initSpiralScroll() {
+    var isMob = Boolean(window.__IS_MOBILE_DEVICE || document.documentElement.classList.contains("is-mobile-device"));
+    if (!isMob) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    if (!spiralObserver && "IntersectionObserver" in window) {
+      spiralObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) revealSpiralEl(entry.target);
+        });
+      }, { rootMargin: "0px 0px -4% 0px", threshold: 0.04 });
+    }
+
+    var targets = document.querySelectorAll(
+      ".about-me, .what-box h2, .what-content, .career-section h2, .career-info-box, " +
+      ".work-section h2, .work-box, .techstack-content h2, .techstack-row, " +
+      ".cta-buttons, .contact-section h3, .contact-box, .vp-contact-form, .vp2-discord-bar"
+    );
+
+    var vh = window.innerHeight || 800;
+    targets.forEach(function (node) {
+      if (node.dataset.vpSpiralBound) return;
+      node.dataset.vpSpiralBound = "1";
+      var dir = (spiralIndex++ % 2 === 0) ? "vp-spiral-left" : "vp-spiral-right";
+      node.classList.add("vp-spiral-ready", dir);
+      var rect = node.getBoundingClientRect();
+      if (rect.top < vh * 0.95) {
+        revealSpiralEl(node);
+      } else if (spiralObserver) {
+        spiralObserver.observe(node);
+      } else {
+        revealSpiralEl(node);
+      }
+    });
+  }
+
+  /* ---------------- pricing (Plan 1 -> Plan 2 -> Plan 3, cheaper to expensive) ---------------- */
   var PLANS = [
-    { name: "Bot Starter", sub: "For Discord servers", inr: 200, pop: false, feats: ["Custom bot for 1 Discord server", "Up to 5 commands — moderation, tickets or welcome", "Embeds & basic role setup help", "Deployed and tested for you", "7 days bug-fix support"] },
-    { name: "Business Website", sub: "For businesses & mini businesses", inr: 600, pop: true, feats: ["3–5 page mobile-friendly website", "Contact form straight to your email", "WhatsApp button + call button", "Google Maps & social links", "Basic SEO setup so people find you"] },
-    { name: "SaaS Website", sub: "For software products", inr: 1500, pop: false, feats: ["Landing page + dashboard screens", "Sign-up / login setup", "Database & API integration", "Basic admin panel", "Deployment + handover help"] }
+    {
+      tier: "Plan 01",
+      name: "Standard Plan",
+      badge: "",
+      pop: false,
+      inrMin: 100,
+      inrMax: 200,
+      inrLabel: "₹100 – ₹200",
+      usdLabel: "$1.10 – $2.10",
+      core: "Clean channel hierarchy, standard roles/permissions, basic welcome bot, and standard moderation.",
+      includes: [
+        "Up to 50 Channels / VCs",
+        "Up to 25 Roles + Permission Setup",
+        "Channel permission setup",
+        "Basic Bots (Up to 2–3 Bots) + Basic Setup"
+      ],
+      turnaround: "Can take up to 1–3 Days depending on your slot and needs.",
+      postDelivery: "Up to 24 hours",
+      bestFor: "Small Gaming Clans & Social Communities",
+      extras: []
+    },
+    {
+      tier: "Plan 02",
+      name: "Pro Plan",
+      badge: "Most Popular",
+      pop: true,
+      inrMin: 500,
+      inrMax: 1000,
+      inrLabel: "₹500 – ₹1,000",
+      usdLabel: "$5.10 – $10.10",
+      core: "Advanced aesthetic layout, automod, level/XP system, ticket support system, and custom rules embeds.",
+      includes: [
+        "Up to 80 Channels / VCs",
+        "Up to 50 Roles + Permission Setup",
+        "Channel permission setup",
+        "Basic Bots (Up to 5–8 Bots) + Setup",
+        "Up to 20 Emojis + 5 Stickers"
+      ],
+      turnaround: "Can take up to 5–7 Days depending on your slot and needs.",
+      postDelivery: "Up to 72 hours",
+      bestFor: "Small/Medium YouTubers & Creators, Medium Social Communities",
+      extras: []
+    },
+    {
+      tier: "Plan 03",
+      name: "Enterprise Plan",
+      badge: "Full Suite",
+      pop: false,
+      inrMin: 2000,
+      inrMax: 5000,
+      inrLabel: "₹2,000 – ₹5,000",
+      usdLabel: "$20.10 – $50.10",
+      core: "Advanced Security/Moderation, strict anti-raid systems, comprehensive staff logs, and complex bot configurations.",
+      includes: [
+        "Up to 150 Channels / VCs",
+        "Up to 100 Roles + Permission Setup",
+        "Channel permission setup",
+        "Basic Bots (Up to 10+ Bots) + Setup",
+        "Up to 80 Emojis + 20 Stickers (Server Boost required by client)",
+        "Advanced security system",
+        "Advanced ticket panels",
+        "Custom Logo / Banner Designing"
+      ],
+      turnaround: "Can take up to 7–14 Days depending on your slot and needs.",
+      postDelivery: "Up to 1 Week",
+      bestFor: "Large YouTubers & Creators, Pro Communities, Marketers & Brand Servers",
+      extras: [
+        "Server Admin Service available at $0.70 – $2.50 / Week",
+        "Custom Bot Subscription at $1.25 – $2.50 / Week"
+      ]
+    }
   ];
 
   function buildPricing() {
     var work = document.querySelector(".work-section");
     if (!work || document.querySelector('[data-vp2="pricing"]')) return;
-    var cards = PLANS.map(function (p) {
-      var feats = p.feats.map(function (f) { return "<li>" + f + "</li>"; }).join("");
+    var cards = PLANS.map(function (p, idx) {
+      var includes = p.includes.map(function (f) { return "<li>" + f + "</li>"; }).join("");
+      var extrasHtml = p.extras && p.extras.length
+        ? "<div class='vp2-extras'><div class='vp2-extras-head'>Extras <span>May vary</span></div>" +
+          p.extras.map(function (ex) { return "<p>&diams; " + ex + "</p>"; }).join("") +
+          "</div>"
+        : "";
       return "<article class='vp2-card" + (p.pop ? " vp2-pop" : "") + "'>" +
-        (p.pop ? "<span class='vp2-badge'>Most popular</span>" : "") +
-        "<h3>" + p.name + "</h3><p class='vp2-plan-sub'>" + p.sub + "</p>" +
-        "<p class='vp2-from'>Starting at</p><p class='vp2-price' data-inr='" + p.inr + "'>" + fmtINR(p.inr) + "</p>" +
-        "<ul>" + feats + "</ul>" +
-        "<a class='vp2-cta' href='#contact' data-plan='" + p.name + "' data-plan-inr='" + p.inr + "'>Get exact quote</a></article>";
+        (p.badge ? "<span class='vp2-badge'>" + p.badge + "</span>" : "") +
+        "<div class='vp2-tier-head'><span class='vp2-tier-tag'>" + p.tier + "</span><span class='vp2-tier-rule'></span></div>" +
+        "<h3>" + p.name + "</h3>" +
+        "<div class='vp2-pricebox'>" +
+          "<p class='vp2-from'>Base Price</p>" +
+          "<p class='vp2-price' data-plan-idx='" + idx + "'>" + fmtPlanPrice(p) + "</p>" +
+          "<div class='vp2-or-row'><span class='vp2-or-line'></span><span class='vp2-or-txt'>OR</span><span class='vp2-or-line'></span></div>" +
+          "<p class='vp2-altprice' data-plan-alt='" + idx + "'>" + fmtPlanAlt(p) + "</p>" +
+        "</div>" +
+        "<p class='vp2-vary'>Prices can vary according to client needs for Channels / Roles etc.</p>" +
+        "<div class='vp2-core'><strong>Core Features:</strong> " + p.core + "</div>" +
+        "<div class='vp2-sec-label'>Includes</div>" +
+        "<ul>" + includes + "</ul>" +
+        "<div class='vp2-meta-grid'>" +
+          "<div><strong>Turnaround:</strong> " + p.turnaround + "</div>" +
+          "<div><strong>Post Delivery:</strong> " + p.postDelivery + "</div>" +
+          "<div><strong>Best For:</strong> " + p.bestFor + "</div>" +
+        "</div>" +
+        extrasHtml +
+        "<a class='vp2-cta' href='#contact' data-plan='" + p.name + "' data-plan-idx='" + idx + "'>Choose " + p.name + "</a></article>";
     }).join("");
+
     var sec = el(
       "<section id='pricing' class='section-container vp2-section' data-vp2='pricing'>" +
-      "<h2 class='vp2-h2'>Simple <span>pricing</span></h2>" +
-      "<p class='vp2-sub'>Honest starting prices, no hidden charges. Your final quote depends on the features you need — message me and I'll confirm the exact price before any work starts.</p>" +
+      "<h2 class='vp2-h2'>Server <span>Plans</span></h2>" +
+      "<p class='vp2-sub'>Clear plans arranged from Standard to Enterprise. Prices can vary based on your channels, roles, and custom requirements — reach out by email or Discord to confirm your exact quote before work starts.</p>" +
       "<div class='vp2-curr' role='group' aria-label='Currency'>" +
       ["INR", "USD", "EUR", "GBP", "AED"].map(function (c) { return "<button type='button' data-cur='" + c + "'>" + c + "</button>"; }).join("") +
       "</div>" +
       "<div class='vp2-cards'>" + cards + "</div>" +
-      "<p class='vp2-note'>Prices convert at approximate rates for display — your final quote is always confirmed in ₹ first.</p>" +
+      "<p class='vp2-note'>INR &amp; USD show the exact base ranges; other currencies convert at approximate display rates.</p>" +
+      "<div class='vp2-discord-bar'>" +
+        "<div><h4>Want to discuss your server setup live?</h4><p>Join my Discord server to check open slots, view server layouts, or request a custom quote directly.</p></div>" +
+        "<a class='vp2-discord-btn' href='" + DISCORD + "' target='_blank' rel='noopener noreferrer'>Join Discord Server &rarr;</a>" +
+      "</div>" +
       "<div class='vp2-faq'><h3>Questions, answered</h3>" +
-      "<details><summary>How much will my project actually cost?</summary><p>The starting price covers the basic version. I'll give you one exact quote on email after hearing your requirements — no surprises later, and nothing starts until you agree.</p></details>" +
-      "<details><summary>How long does it take?</summary><p>A simple bot or business website is usually a few days. Bigger SaaS work takes longer — I'll tell you a realistic timeline with your quote.</p></details>" +
-      "<details><summary>How do we start?</summary><p>Send a message in the contact form below with what you need. I'll reply with price and timeline, we agree, then I build and show you a preview before it goes live.</p></details>" +
-      "<details><summary>What if something breaks after delivery?</summary><p>Every plan includes bug-fix support after delivery (7 days for Bot Starter, longer for the others). Small changes after launch can be added anytime — just ask.</p></details>" +
+      "<details><summary>How much will my server setup actually cost?</summary><p>Base prices vary depending on how many channels, roles, bots, and custom permissions you need. Message me via the form or on Discord and I'll confirm one exact price before starting.</p></details>" +
+      "<details><summary>How long does delivery take?</summary><p>Standard takes 1–3 days, Pro takes 5–7 days, and Enterprise takes 7–14 days depending on your slot and requirements.</p></details>" +
+      "<details><summary>How do we start?</summary><p>Pick a plan above, send your requirements in the contact form below or join my Discord server, and once we confirm the quote I start building.</p></details>" +
+      "<details><summary>What support is included after delivery?</summary><p>Post-delivery support is included with every plan: up to 24 hours for Standard, up to 72 hours for Pro, and up to 1 week for Enterprise.</p></details>" +
       "</div></section>"
     );
     var pinAnchor = work.closest ? (work.closest(".pin-spacer") || work) : work;
@@ -195,10 +390,12 @@
     sec.querySelectorAll(".vp2-cta").forEach(function (a) {
       a.addEventListener("click", function (ev) {
         ev.preventDefault();
-        try { localStorage.setItem("vpPlan", a.getAttribute("data-plan")); } catch (e) {}
+        var idx = parseInt(a.getAttribute("data-plan-idx"), 10);
+        var plan = PLANS[idx] || PLANS[0];
+        try { localStorage.setItem("vpPlan", plan.name); } catch (e) {}
         var msg = document.querySelector('textarea[name="message"]');
         if (msg) {
-          msg.value = "Hi Hirday, I'm interested in the " + a.getAttribute("data-plan") + " plan (starting " + fmtINR(parseInt(a.getAttribute("data-plan-inr"), 10)) + "). My requirement is: ";
+          msg.value = "Hi Hirday, I'm interested in the " + plan.name + " (" + fmtPlanPrice(plan) + "). My requirement is: ";
           msg.dispatchEvent(new Event("input", { bubbles: true }));
         }
         var target = document.querySelector(".vp-contact-form") || document.getElementById("contact");
@@ -211,16 +408,24 @@
   function refreshCurrency() {
     var cur = getCur();
     document.querySelectorAll(".vp2-curr button").forEach(function (b) {
-      b.classList.toggle("vp2-on", false);
       b.classList.toggle("vp2-on", b.getAttribute("data-cur") === cur);
-      if (b.getAttribute("data-cur") === cur) b.classList.add("vp2-on");
     });
-    document.querySelectorAll(".vp2-price[data-inr]").forEach(function (p) {
-      var v = fmtINR(parseInt(p.getAttribute("data-inr"), 10));
+    document.querySelectorAll(".vp2-price[data-plan-idx]").forEach(function (p) {
+      var idx = parseInt(p.getAttribute("data-plan-idx"), 10);
+      var plan = PLANS[idx];
+      if (!plan) return;
+      var v = fmtPlanPrice(plan);
       if (p.textContent !== v) {
         p.textContent = v;
-        if (p.animate) p.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 350, easing: "cubic-bezier(.22,1,.36,1)" });
+        if (p.animate) p.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" });
       }
+    });
+    document.querySelectorAll(".vp2-altprice[data-plan-alt]").forEach(function (p) {
+      var idx = parseInt(p.getAttribute("data-plan-alt"), 10);
+      var plan = PLANS[idx];
+      if (!plan) return;
+      var v = fmtPlanAlt(plan);
+      if (p.textContent !== v) p.textContent = v;
     });
     var lbl = document.querySelector(".vp2-inv-curlabel");
     if (lbl) lbl.textContent = "Amounts in " + cur;
@@ -239,17 +444,20 @@
       a.setAttribute("href", "#pricing");
       if (a.hasAttribute("data-href")) a.setAttribute("data-href", "#pricing");
       a.setAttribute("data-vp2", "pricing-link");
-      a.addEventListener("click", function (ev) { var t = document.getElementById("pricing"); if (t) { ev.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); } });
+      a.addEventListener("click", function (ev) {
+        var t = document.getElementById("pricing");
+        if (t) { ev.preventDefault(); t.scrollIntoView({ behavior: "smooth" }); }
+      });
     }
     ul.appendChild(li);
   }
 
-  /* ---------------- YouTube facade ---------------- */
+  /* ---------------- YouTube facade (@HRDX_EDITX) ---------------- */
   var VIDEOS = [
-    { id: "JVyIKfwzOG8", title: "Boys' Favourite Games — Pt 1", meta: "6.6K views" },
-    { id: "ND0zYucYn_g", title: "Boys' Favourite Games — Pt 2", meta: "4.1K views" },
-    { id: "W2j9YZ6gnp0", title: "Girls vs Boys: Favourite Games", meta: "798 views" },
-    { id: "DSCSOXdFHqQ", title: "Things Gamers Hate", meta: "1.8K views" }
+    { id: "nUbn3y-T03c", title: "Nissan R35 GT-R | Edit", meta: "150 views" },
+    { id: "eF4jR4-4MqY", title: "Koenigsegg Jesko Car Edit", meta: "1.3K views" },
+    { id: "GBw7FG_OvJA", title: "Jaguar F Type | Edit", meta: "1.9K views" },
+    { id: "6T6lE6FMVM8", title: "McLaren P1 | Edit", meta: "833 views" }
   ];
   function buildVideos() {
     var anchor = document.querySelector(".techstack-new") || document.querySelector(".techstack");
@@ -262,10 +470,10 @@
     var sec = el(
       "<section id='videos' class='section-container vp2-section' data-vp2='videos'>" +
       "<h2 class='vp2-h2'>Watch my <span>videos</span></h2>" +
-      "<p class='vp2-sub'>Shorts from my channel <strong style='color:#eae5ec'>@HirdayEdits2013</strong> — tap any thumbnail to play it right here.</p>" +
+      "<p class='vp2-sub'>Shorts from my channel <strong style='color:#eae5ec'>@HRDX_EDITX</strong> — tap any thumbnail to play it right here.</p>" +
       "<div class='vp2-videos'>" + cards + "</div>" +
       "<div class='vp2-subrow'><span style='width:44px;height:44px;border-radius:50%;background:#c2a4ff;color:#0b080c;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:19px'>H</span>" +
-      "<span><strong>Hirday Edits</strong><br><span style='color:#8f8a96;font-size:13px'>@HirdayEdits2013</span></span>" +
+      "<span><strong>HRDX EDITX</strong><br><span style='color:#8f8a96;font-size:13px'>@HRDX_EDITX</span></span>" +
       "<a class='vp2-subbtn' href='" + CHANNEL + "?sub_confirmation=1' target='_blank' rel='noopener noreferrer'>Subscribe</a></div>" +
       "</section>"
     );
@@ -465,35 +673,49 @@
     sec.querySelector("#invPrint").addEventListener("click", function () { recalc(); window.print(); });
   }
 
-  /* ---------------- contact card (vCard + QR) ---------------- */
+  /* ---------------- contact card (vCard + QR + Discord CTA) ---------------- */
   function downloadVCard() {
-    var v = ["BEGIN:VCARD", "VERSION:3.0", "FN:Hirday", "TITLE:Coder - Discord Bots, SaaS & Business Websites",
-      "EMAIL;TYPE=INTERNET:hirdayfl@gmail.com", "URL:" + SITE, "URL:" + CHANNEL,
-      "NOTE:I build Discord bots, SaaS websites and business websites for businesses and mini businesses.",
+    var v = ["BEGIN:VCARD", "VERSION:3.0", "FN:Hirday", "TITLE:Coder - Discord Bots, Server Setup, SaaS & Business Websites",
+      "EMAIL;TYPE=INTERNET:hirdayfl@gmail.com", "URL:" + SITE, "URL:" + CHANNEL, "URL:" + DISCORD,
+      "NOTE:Discord servers, Discord bots, SaaS websites and business websites.",
       "END:VCARD"].join("\r\n");
     var blob = new Blob([v], { type: "text/vcard" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "hirday.vcf";
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
+
   function buildContactCard() {
-    /* CTA row button */
+    /* CTA buttons: Join Discord + Save my contact */
     var cta = document.querySelector(".cta-buttons");
-    if (cta && !cta.querySelector(".vp2-save-contact")) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "cta-btn cta-btn-play vp2-save-contact";
-      b.textContent = "Save my contact";
-      b.setAttribute("data-cursor", "disable");
-      b.addEventListener("click", downloadVCard);
-      cta.appendChild(b);
+    if (cta) {
+      if (!cta.querySelector(".vp2-join-discord")) {
+        var dBtn = document.createElement("a");
+        dBtn.href = DISCORD;
+        dBtn.target = "_blank";
+        dBtn.rel = "noopener noreferrer";
+        dBtn.className = "cta-btn vp2-cta-discord vp2-join-discord";
+        dBtn.textContent = "Join Discord →";
+        dBtn.setAttribute("data-cursor", "disable");
+        cta.appendChild(dBtn);
+      }
+      if (!cta.querySelector(".vp2-save-contact")) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "cta-btn cta-btn-play vp2-save-contact";
+        b.textContent = "Save my contact";
+        b.setAttribute("data-cursor", "disable");
+        b.addEventListener("click", downloadVCard);
+        cta.appendChild(b);
+      }
     }
     /* buttons + QR under the contact form */
     var form = document.querySelector(".vp-contact-form");
     if (!form || form.querySelector(".vp2-contact-row")) return;
     var row = el(
       "<div class='vp2-contact-row'>" +
+      "<a class='vp2-discord-btn' href='" + DISCORD + "' target='_blank' rel='noopener noreferrer'>Join Discord Server</a>" +
       "<button type='button' class='vp2-savebtn' id='vp2VcfBtn' style='margin-top:0'>Save my contact (vCard)</button>" +
       "<button type='button' class='vp2-ghostbtn' id='vp2QrBtn' style='margin-top:0'>Show QR code</button>" +
       "<div class='vp2-qrbox' id='vp2QrBox' hidden><div id='vp2QrCode'></div><p>" + SITE + "</p></div>" +
@@ -535,9 +757,9 @@
 
   /* ---------------- per-route SEO titles ---------------- */
   var ROUTES = {
-    "/": { t: "Hirday - Coder | Discord Bots, SaaS & Business Websites", d: "Hirday builds Discord bots, SaaS websites and business websites for businesses and mini businesses. Starting at ₹200. Email hirdayfl@gmail.com." },
-    "/myworks": { t: "My Work - Discord Bots, SaaS & Business Websites | Hirday", d: "See Hirday's work: custom Discord bots, SaaS websites and business websites for businesses and mini businesses." },
-    "/play": { t: "Play Chess & Chat with Hirday's Assistant | Hirday", d: "Play chess against the engine on this page and chat with Hirday's website assistant about Discord bots and websites." }
+    "/": { t: "Hirday - Coder | Discord Bots, Server Setup, SaaS & Business Websites", d: "Hirday builds Discord servers, Discord bots, SaaS websites and business websites. Plans starting at ₹100. Email hirdayfl@gmail.com." },
+    "/myworks": { t: "My Work - Discord Bots, SaaS & Business Websites | Hirday", d: "See Hirday's work: custom Discord bots, server setups, SaaS websites and business websites." },
+    "/play": { t: "Play Chess & Chat with Hirday's Assistant | Hirday", d: "Play chess against the engine on this page and chat with Hirday's website assistant about Discord servers, bots and websites." }
   };
   var lastPath = "";
   function routeMeta() {
@@ -576,19 +798,20 @@
   function ensureAll() {
     buildStatus();
     updateProgress();
-    document.querySelectorAll(".vp2-section:not(.vp2-in)").forEach(function (s) {
-      var r = s.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.88) s.classList.add("vp2-in");
-    });
     routeMeta();
     buildPricing();
     addPricingNav();
     buildVideos();
     buildInvoice();
     buildContactCard();
+    initSpiralScroll();
+    scanSpiralViewport();
   }
   ensureAll();
-  window.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("scroll", function () {
+    updateProgress();
+    scanSpiralViewport();
+  }, { passive: true });
   setInterval(ensureAll, 1200);
   var deb2;
   new MutationObserver(function () { clearTimeout(deb2); deb2 = setTimeout(ensureAll, 300); }).observe(document.body, { childList: true, subtree: true });
